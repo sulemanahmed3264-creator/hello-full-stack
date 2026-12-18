@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const apiKeyAuth = require("../middleware/auth");
+const { protect, authorize } = require("../middleware/authJwt");
 const {
   getProducts,
   getProductById,
@@ -9,13 +9,17 @@ const {
   deleteProduct,
 } = require("../controllers/productController");
 
-// GET sab ke liye khula hai, baaqi sirf API key walon ke liye
-router.route("/").get(getProducts).post(apiKeyAuth, createProduct);
+// GET sab ke liye khula hai
+// Create, Update, Delete: pehle login (protect), phir sirf admin (authorize)
+router
+  .route("/")
+  .get(getProducts)
+  .post(protect, authorize("admin"), createProduct);
 
 router
   .route("/:id")
   .get(getProductById)
-  .put(apiKeyAuth, updateProduct)
-  .delete(apiKeyAuth, deleteProduct);
+  .put(protect, authorize("admin"), updateProduct)
+  .delete(protect, authorize("admin"), deleteProduct);
 
 module.exports = router;

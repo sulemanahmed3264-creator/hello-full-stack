@@ -8,6 +8,7 @@ const sanitizeInput = require("./middleware/sanitize");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const productRoutes = require("./routes/productRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -16,7 +17,7 @@ app.use(helmet());
 app.use(cors({ origin: config.corsOrigin }));
 
 // ---- Middleware ----
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(sanitizeInput);
 
 // Tests me logs ka shor na ho
@@ -32,6 +33,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/auth", authRoutes);
 
 // ---- Error handling ----
 app.use(notFound);
